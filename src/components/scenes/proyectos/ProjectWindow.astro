@@ -9,6 +9,7 @@ import { windowTo, WINDOW } from './desk';
 import SudokuPreview from './previews/SudokuPreview.astro';
 import RecetarioPreview from './previews/RecetarioPreview.astro';
 import SitePreview from './previews/SitePreview.astro';
+import ProgramachiPreview from './previews/ProgramachiPreview.astro';
 
 interface Props {
   item: ProyectosItem;
@@ -57,6 +58,7 @@ const tagColors = [
     {project.id === 'sudoku' && <SudokuPreview />}
     {project.id === 'recetario' && <RecetarioPreview />}
     {project.id === 'sitio' && <SitePreview />}
+    {project.id === 'programachi' && <ProgramachiPreview />}
   </div>
   <p class="legend reveal" style="--i: 4">
     {project.legend}
@@ -83,13 +85,30 @@ const tagColors = [
   </div>
 
   <div class="links reveal" style="--i: 5">
-    {project.links.map((link) => (
-      <a href={link.href} target="_blank" rel="noopener" class:list={[link.primary && 'primary']}>
-        {link.label}
-        {link.primary && <span aria-hidden="true"> ↗</span>}
-        <span class="sr-only"> (se abre en otra pestaña)</span>
-      </a>
-    ))}
+    {project.links.map((link) => {
+      const mail = link.href.startsWith('mailto:');
+      return (
+        <a
+          href={link.href}
+          target={mail ? undefined : '_blank'}
+          rel={mail ? undefined : 'noopener'}
+          class:list={[link.primary && 'primary']}
+        >
+          {link.label}
+          {link.primary && <span aria-hidden="true"> ↗</span>}
+          <span class="sr-only">{mail ? ' (abre tu correo)' : ' (se abre en otra pestaña)'}</span>
+        </a>
+      );
+    })}
+    {project.notice && (
+      <p class="notice">
+        <svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true">
+          <rect x="1" y="8" width="14" height="10" rx="3" fill="currentColor" />
+          <path d="M4 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="currentColor" stroke-width="2.4" />
+        </svg>
+        {project.notice}
+      </p>
+    )}
   </div>
 
   <p class="status">
@@ -253,6 +272,19 @@ const tagColors = [
     place-items: center;
     grid-auto-flow: column;
     text-decoration: none;
+  }
+
+  .notice {
+    display: inline-flex;
+    height: 50px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 22px;
+    border: 2px dashed #b99ac9;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-size: 16px;
+    font-weight: 700;
   }
 
   .links a.primary {
