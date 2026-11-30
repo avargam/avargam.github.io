@@ -1,0 +1,467 @@
+---
+/**
+ * Vista previa de Programachi (460×340): VSCode en miniatura. Arriba se escribe código y abajo, en
+ * su pestaña del panel junto a Terminal, la mascota: la pantalla de 48×32 con los sprites reales
+ * del proyecto, escalada ×4. Los botones A, B y C recorren el menú y le dan de comer, en bucle
+ * mientras la ventana está activa.
+ */
+import type { ImageMetadata } from 'astro';
+import loop from './programachi/loop.png';
+import meal from './programachi/meal.png';
+import food from './programachi/menu-food.png';
+import light from './programachi/menu-light.png';
+import play from './programachi/menu-play.png';
+import medicine from './programachi/menu-medicine.png';
+import clean from './programachi/menu-clean.png';
+import scold from './programachi/menu-scold.png';
+import status from './programachi/menu-status.png';
+import shop from './programachi/menu-shop.png';
+
+/** Íconos del menú: cuatro arriba y cuatro abajo, en píxeles de la pantalla. */
+const MENU_X = [4, 16, 27, 39];
+const menu = [food, light, play, medicine, clean, scold, status, shop].map((icon, i) => ({
+  src: icon.src,
+  x: MENU_X[i % 4],
+  y: i < 4 ? 1 : 26,
+}));
+
+/** Tiras de frames: cada uno dura 500 ms, como en la extensión. */
+const strip = (img: ImageMetadata, frames: number, x: number, y: number) =>
+  [
+    `left:${x}px;top:${y}px;width:${img.width / frames}px;height:${img.height}px`,
+    `background-image:url(${img.src});--strip:${img.width}px`,
+    `--frames:${frames};--period:${frames * 0.5}s`,
+  ].join(';');
+
+const code: [string, number][][] = [
+  [
+    ['#C6B8FF', 40],
+    ['#8ADBC8', 90],
+  ],
+  [
+    ['#FF6FA3', 30],
+    ['#FBF4FF', 60],
+    ['#FFE86B', 50],
+  ],
+  [],
+  [
+    ['#C6B8FF', 50],
+    ['#FBF4FF', 120],
+  ],
+  [
+    ['#8ADBC8', 70],
+    ['#FF9E7A', 40],
+  ],
+  [
+    ['#FBF4FF', 20],
+    ['#FFE86B', 110],
+  ],
+  [['#C6B8FF', 30]],
+  [
+    ['#FF6FA3', 50],
+    ['#FBF4FF', 90],
+  ],
+];
+---
+
+<div class="programachi" aria-hidden="true">
+  <div class="titlebar">
+    <i></i>
+    <i></i>
+    <i></i>
+    <span>main.ts — mi-proyecto</span>
+  </div>
+  <div class="activity">
+    <b></b>
+    <b></b>
+    <b></b>
+  </div>
+  <div class="tab">main.ts</div>
+
+  <div class="code">
+    {code.map((line, i) => (
+      <div class:list={['line', i === code.length - 1 && 'typing']}>
+        <em>{i + 1}</em>
+        {line.map(([color, width], j) => (
+          <u
+            style={`background:${color};--w:${width}px;margin-left:${j === 0 && i % 3 === 1 ? 14 : 0}px`}
+          />
+        ))}
+        {i === code.length - 1 && <span class="caret" />}
+      </div>
+    ))}
+  </div>
+
+  <div class="panel">
+    <div class="panel-tabs">
+      <span>PROBLEMAS</span>
+      <span>SALIDA</span>
+      <span>TERMINAL</span>
+      <span class="on">PROGRAMACHI</span>
+    </div>
+    <div class="lcd">
+      {menu.map(({ src, x, y }) => (
+        <i
+          class="sprite"
+          style={`left:${x}px;top:${y}px;width:5px;height:5px;background-image:url(${src})`}
+        />
+      ))}
+      <i class="cursor"></i>
+      <i class="sprite strip" style={strip(loop, 2, 14, 11)}></i>
+      <i class="sprite strip meal" style={strip(meal, 3, 34, 14)}></i>
+    </div>
+    <div class="buttons">
+      <span class="a">A</span>
+      <span class="b">B</span>
+      <span class="c">C</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .programachi {
+    background: #241a5c;
+  }
+
+  .titlebar {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    height: 20px;
+    align-items: center;
+    gap: 5px;
+    padding-left: 10px;
+    background: #1b1245;
+  }
+
+  .titlebar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff6fa3;
+  }
+
+  .titlebar i:nth-child(2) {
+    background: #ffe86b;
+  }
+
+  .titlebar i:nth-child(3) {
+    background: #8adbc8;
+  }
+
+  .titlebar span {
+    margin: 0 auto;
+    color: #b8a9e8;
+    font-size: 9px;
+    font-weight: 600;
+    translate: -20px 0;
+  }
+
+  .activity {
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    left: 0;
+    width: 26px;
+    background: #1f1650;
+  }
+
+  .activity b {
+    position: absolute;
+    left: 7px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #6d5fb8;
+    border-radius: 3px;
+  }
+
+  .activity b:nth-child(1) {
+    top: 10px;
+  }
+
+  .activity b:nth-child(2) {
+    top: 38px;
+  }
+
+  .activity b:nth-child(3) {
+    top: 66px;
+  }
+
+  .tab {
+    position: absolute;
+    top: 20px;
+    left: 26px;
+    height: 22px;
+    padding: 0 12px;
+    border-top: 2px solid #ff6fa3;
+    background: #2f2470;
+    color: #d8ccff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .code {
+    position: absolute;
+    top: 50px;
+    right: 10px;
+    left: 34px;
+  }
+
+  .line {
+    display: flex;
+    height: 12px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .line em {
+    width: 14px;
+    color: #6d5fb8;
+    font:
+      normal 9px ui-monospace,
+      monospace;
+    text-align: right;
+  }
+
+  .line u {
+    width: var(--w);
+    height: 5px;
+    border-radius: 3px;
+  }
+
+  .caret {
+    width: 2px;
+    height: 10px;
+    background: #fff;
+  }
+
+  .panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 26px;
+    height: 176px;
+    border-top: 1px solid #4a3c9a;
+    background: #1f1650;
+  }
+
+  .panel-tabs {
+    display: flex;
+    height: 24px;
+    align-items: center;
+    gap: 16px;
+    padding-left: 12px;
+    color: #8b7cc9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .panel-tabs .on {
+    box-shadow: 0 6px 0 -4px #ff6fa3;
+    color: #fff;
+  }
+
+  /* La pantalla: 48×32 píxeles en 4 tonos, escalada ×4 sin suavizado. */
+  .lcd {
+    position: absolute;
+    top: 31px;
+    left: 102px;
+    width: 48px;
+    height: 32px;
+    overflow: hidden;
+    background: #c4cfa1;
+    scale: 4;
+    transform-origin: 0 0;
+  }
+
+  .sprite {
+    position: absolute;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+  }
+
+  .cursor {
+    position: absolute;
+    top: 0;
+    left: 3px;
+    width: 7px;
+    height: 7px;
+    border: 1px solid #263021;
+    opacity: 0;
+  }
+
+  .meal {
+    opacity: 0;
+  }
+
+  .buttons {
+    position: absolute;
+    top: 43px;
+    left: 312px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .buttons span {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #97a67b;
+    box-shadow: 0 3px 0 #5a6b4c;
+    color: #263021;
+    font-size: 13px;
+    font-weight: 800;
+    place-items: center;
+  }
+
+  /* Con la ventana abierta: se escribe la última línea, la mascota se mueve y los botones recorren
+     el menú (A, A, A, C) y le dan de comer (A, B, C), en un ciclo de 10 s. */
+  :global(:is([data-active], html:not(.js) :target)) .typing u:last-of-type {
+    animation: programachi-type 3.6s steps(9) infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .caret {
+    animation: programachi-blink 1s steps(1) infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .strip {
+    animation: programachi-strip var(--period) steps(var(--frames)) infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .cursor {
+    animation: programachi-cursor 10s step-end infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .meal {
+    animation:
+      programachi-strip var(--period) steps(var(--frames)) infinite,
+      programachi-meal 10s step-end infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .buttons .a {
+    animation: programachi-press-a 10s step-end infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .buttons .b {
+    animation: programachi-press-b 10s step-end infinite;
+  }
+
+  :global(:is([data-active], html:not(.js) :target)) .buttons .c {
+    animation: programachi-press-c 10s step-end infinite;
+  }
+
+  @keyframes programachi-type {
+    0% {
+      width: 0;
+    }
+
+    70%,
+    100% {
+      width: var(--w);
+    }
+  }
+
+  @keyframes programachi-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes programachi-strip {
+    to {
+      background-position: calc(-1 * var(--strip)) 0;
+    }
+  }
+
+  /* A en 1, 2, 3 y 5 s; B en 6 s; C en 4 y 8,5 s. */
+  @keyframes programachi-cursor {
+    0%,
+    40%,
+    85% {
+      opacity: 0;
+    }
+
+    10%,
+    50% {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    20% {
+      opacity: 1;
+      translate: 12px 0;
+    }
+
+    30% {
+      opacity: 1;
+      translate: 23px 0;
+    }
+  }
+
+  @keyframes programachi-meal {
+    0%,
+    80% {
+      opacity: 0;
+    }
+
+    60% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes programachi-press-a {
+    0%,
+    12%,
+    22%,
+    32%,
+    52% {
+      box-shadow: 0 3px 0 #5a6b4c;
+      translate: 0 0;
+    }
+
+    10%,
+    20%,
+    30%,
+    50% {
+      box-shadow: none;
+      translate: 0 3px;
+    }
+  }
+
+  @keyframes programachi-press-b {
+    0%,
+    62% {
+      box-shadow: 0 3px 0 #5a6b4c;
+      translate: 0 0;
+    }
+
+    60% {
+      box-shadow: none;
+      translate: 0 3px;
+    }
+  }
+
+  @keyframes programachi-press-c {
+    0%,
+    42%,
+    87% {
+      box-shadow: 0 3px 0 #5a6b4c;
+      translate: 0 0;
+    }
+
+    40%,
+    85% {
+      box-shadow: none;
+      translate: 0 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(:is([data-active], html:not(.js) :target)) .programachi * {
+      animation: none !important;
+    }
+  }
+</style>
